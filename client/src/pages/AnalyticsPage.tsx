@@ -1631,9 +1631,16 @@ export default function AnalyticsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-12">
+                <div className="text-center py-12" data-testid="empty-state">
                   <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">No {activeTab} selected in this report</p>
+                  {tableData.length > 0 ? (
+                    <div>
+                      <p className="text-muted-foreground mb-2">Нет данных, соответствующих примененным фильтрам</p>
+                      <p className="text-sm text-muted-foreground">Попробуйте изменить условия фильтрации или сбросить фильтры</p>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">No {activeTab} selected in this report</p>
+                  )}
                 </div>
               )}
             </div>

@@ -256,22 +256,38 @@ function FilterMenu({ columnId, columnType, currentSort, currentCondition, onApp
           <div className="text-sm font-medium">Сортировка</div>
           <div className="space-y-1.5">
             <button
-              onClick={() => setSortDirection(sortDirection === 'desc' ? null : 'desc')}
+              onClick={() => {
+                if (sortDirection === 'desc') {
+                  setSortDirection(null); // Repeat click clears sort
+                } else {
+                  setSortDirection('desc'); // First click or switch from asc
+                }
+              }}
               className={`w-full px-2.5 py-1.5 text-sm text-left rounded-md transition-colors ${
                 sortDirection === 'desc'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background hover:bg-muted border border-input'
               }`}
+              data-testid={`sort-desc-${columnId}`}
+              title={sortDirection === 'desc' ? 'Нажмите, чтобы сбросить сортировку' : 'Сортировать от большего к меньшему'}
             >
               {columnType === 'numeric' ? 'От большего к меньшему' : 'От Я до А'}
             </button>
             <button
-              onClick={() => setSortDirection(sortDirection === 'asc' ? null : 'asc')}
+              onClick={() => {
+                if (sortDirection === 'asc') {
+                  setSortDirection(null); // Repeat click clears sort
+                } else {
+                  setSortDirection('asc'); // First click or switch from desc
+                }
+              }}
               className={`w-full px-2.5 py-1.5 text-sm text-left rounded-md transition-colors ${
                 sortDirection === 'asc'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background hover:bg-muted border border-input'
               }`}
+              data-testid={`sort-asc-${columnId}`}
+              title={sortDirection === 'asc' ? 'Нажмите, чтобы сбросить сортировку' : 'Сортировать от меньшего к большему'}
             >
               {columnType === 'numeric' ? 'От меньшего к большему' : 'От А до Я'}
             </button>
@@ -1634,9 +1650,35 @@ export default function AnalyticsPage() {
                 <div className="text-center py-12" data-testid="empty-state">
                   <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   {tableData.length > 0 ? (
-                    <div>
-                      <p className="text-muted-foreground mb-2">Нет данных, соответствующих примененным фильтрам</p>
-                      <p className="text-sm text-muted-foreground">Попробуйте изменить условия фильтрации или сбросить фильтры</p>
+                    <div className="space-y-3">
+                      <div>
+                        <p className="text-muted-foreground mb-2 font-medium">Нет данных, соответствующих примененным фильтрам</p>
+                        <p className="text-sm text-muted-foreground">Попробуйте изменить условия фильтрации или сбросить фильтры</p>
+                      </div>
+                      {Object.keys(columnConditions).length > 0 && (
+                        <div className="inline-block bg-muted px-4 py-2 rounded-lg">
+                          <p className="text-xs font-medium text-muted-foreground mb-1">Активные фильтры:</p>
+                          <div className="space-y-1">
+                            {Object.entries(columnConditions).map(([colId, condition]) => {
+                              if (condition.type === 'numeric') {
+                                const operatorText = {
+                                  'greater': 'больше',
+                                  'less': 'меньше',
+                                  'equal': 'равно',
+                                  'between': 'между'
+                                }[condition.operator];
+                                return (
+                                  <p key={colId} className="text-xs text-foreground">
+                                    <span className="font-semibold">{colId}</span>: {operatorText} {condition.value}
+                                    {condition.operator === 'between' && ` - ${condition.valueTo}`}
+                                  </p>
+                                );
+                              }
+                              return null;
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <p className="text-muted-foreground">No {activeTab} selected in this report</p>
